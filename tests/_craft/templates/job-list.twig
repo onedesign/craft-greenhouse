@@ -1,0 +1,7 @@
+{% set jobs = craft.greenhouse.list(getenv("GREENHOUSE_JOB_BOARD_TOKEN")) %}
+
+{% for job in jobs %}
+    <div class="job">
+        {{job.title}}
+    </div>
+{% endfor %}
