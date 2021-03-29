@@ -11,9 +11,11 @@
 
 namespace onedesign\greenhousejobs\services;
 
+use Craft;
 use craft\base\Component;
 use GuzzleHttp\Client;
 use onedesign\greenhousejobs\models\Job;
+use yii\web\NotFoundHttpException;
 
 /**
  * Greenhouse Service
@@ -46,7 +48,6 @@ final class Greenhouse extends Component
     public function __construct()
     {
         $this->guzzleClient = new Client(['base_uri' => self::API_BASE_URI]);
-        // TODO cache middleware
     }
 
 
@@ -65,12 +66,16 @@ final class Greenhouse extends Component
         );
 
         if ($response->getStatusCode() !== 200) {
-            // TODO handle
+            Craft::error("Non-200 status code received from Greenhouse API: '" . $response->getStatusCode() . "'", __METHOD__);
+
+            return [];
         }
 
         $response = \json_decode($response->getBody());
         if (\json_last_error() !== JSON_ERROR_NONE) {
-            // TODO handle
+            Craft::error("Unable to parse response from Greenhouse API as JSON: '" . (string)$response->getBody() . "'", __METHOD__);
+
+            return [];
         }
 
         foreach ($response->jobs as $jobResponse) {
@@ -85,9 +90,7 @@ final class Greenhouse extends Component
             if ($job->validate()) {
                 $results[] = $job;
             } else {
-                // TODO handle by logging a warning
-                // var_dump($job->getErrorSummary(true));
-                // die();
+                Craft::error("Invalid job returned from Greenhouse API: '" . \json_encode($job) . "'", __METHOD__);
             }
         }
 
@@ -107,12 +110,14 @@ final class Greenhouse extends Component
         );
 
         if ($response->getStatusCode() !== 200) {
-            // TODO handle
+            throw new NotFoundHttpException('Job not found');
         }
 
         $response = \json_decode($response->getBody());
         if (\json_last_error() !== JSON_ERROR_NONE) {
-            // TODO handle
+            Craft::error("Unable to parse response from Greenhouse API as JSON: '" . (string)$response->getBody() . "'", __METHOD__);
+
+            throw new NotFoundHttpException('Job not found');
         }
 
         $job = new Job();
@@ -124,12 +129,6 @@ final class Greenhouse extends Component
             'updatedAt' => new \DateTime($response->updated_at)
         ];
 
-        if ($job->validate()) {
-            return $job;
-        }
-
-        // TODO handle
-        var_dump($job);
-        die();
+        return $job;
     }
 }
