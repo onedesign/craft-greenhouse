@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 1.1.1 - 2021-09-27
+### Updated
+- Update dependencies 
+
+## 1.1.0 - 2021-03-29
+### Added
+- Better error handling
+
 ## 1.0.0 - 2021-01-08
 ### Added
 - Initial release
