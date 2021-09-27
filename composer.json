@@ -29,6 +29,11 @@
       "onedesign\\greenhousejobs\\": "src/"
     }
   },
+  "config": {
+    "platform": {
+      "php": "7.2.5"
+    }
+  },
   "extra": {
     "name": "greenhouse-jobs",
     "handle": "greenhouse-jobs",
