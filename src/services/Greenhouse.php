@@ -14,6 +14,7 @@ namespace onedesign\greenhousejobs\services;
 use Craft;
 use craft\base\Component;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 use onedesign\greenhousejobs\models\Job;
 use yii\web\NotFoundHttpException;
 
@@ -60,12 +61,19 @@ final class Greenhouse extends Component
     {
         $results = [];
 
-        $response = $this->guzzleClient->request(
-            'GET',
-            sprintf(self::JOB_LIST_URI_FORMAT, $jobBoardToken)
-        );
+        try {
+	        $response = $this->guzzleClient->request(
+		        'GET',
+		        sprintf(self::JOB_LIST_URI_FORMAT, $jobBoardToken)
+	        );
+        } catch (GuzzleException $exception) {
+	        Craft::error("The Guzzle Request to the Greenhouse API returned an error: '" . $exception->getMessage() . "'", __METHOD__);
 
-        if ($response->getStatusCode() !== 200) {
+	        return [];
+        }
+
+
+	    if ($response->getStatusCode() !== 200) {
             Craft::error("Non-200 status code received from Greenhouse API: '" . $response->getStatusCode() . "'", __METHOD__);
 
             return [];
