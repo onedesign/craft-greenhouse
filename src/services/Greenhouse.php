@@ -72,13 +72,6 @@ final class Greenhouse extends Component
 	        return [];
         }
 
-
-	    if ($response->getStatusCode() !== 200) {
-            Craft::error("Non-200 status code received from Greenhouse API: '" . $response->getStatusCode() . "'", __METHOD__);
-
-            return [];
-        }
-
         $response = \json_decode($response->getBody());
         if (\json_last_error() !== JSON_ERROR_NONE) {
             Craft::error("Unable to parse response from Greenhouse API as JSON: '" . (string)$response->getBody() . "'", __METHOD__);
