@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
+
+## 1.2.0 - 2021-11-03
+
+### Fixed
+- Fix a bug causing an internal server error when Greenhouse returns a 404 response for a Job Board.
+
 ### Updated
 - Bump CraftCMS version requirement to ^3.5
 
