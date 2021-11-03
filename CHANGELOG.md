@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## Unreleased
 
+## 1.2.0 - 2021-11-03
+
 ### Fixed
 - Fix a bug causing an internal server error when Greenhouse returns a 404 response for a Job Board.
 
