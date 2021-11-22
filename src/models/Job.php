@@ -52,6 +52,11 @@ class Job extends Model
     /**
      * @var string
      */
+    public $locationName = '';
+
+    /**
+     * @var string
+     */
     public $content = '';
 
     /**
@@ -81,7 +86,7 @@ class Job extends Model
                 }
             }],
             ['applicationUrl', 'url'],
-            [['title', 'content'], 'string'],
+            [['title', 'content', 'locationName'], 'string'],
             ['id', 'integer'],
             [['applicationUrl', 'title', 'id', 'updatedAt'], 'required']
         ];
