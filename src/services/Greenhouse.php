@@ -91,6 +91,7 @@ final class Greenhouse extends Component
             $job->attributes = [
                 'id' => $jobResponse->id,
                 'applicationUrl' => $jobResponse->absolute_url,
+                'locationName' => $jobResponse->location->name,
                 'title' => $jobResponse->title,
                 'updatedAt' => new \DateTime($jobResponse->updated_at),
             ];
