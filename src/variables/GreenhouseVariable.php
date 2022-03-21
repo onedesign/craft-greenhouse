@@ -38,7 +38,7 @@ class GreenhouseVariable
      * @return Job[]
      * {% set list = craft.greenhouse.list('jobboardtoken') %}
      */
-    public function list(string $jobBoardToken): array
+    public function list(string $jobBoardToken = null): array
     {
         return Greenhousejobs::$plugin->greenhouse->listJobs($jobBoardToken);
     }

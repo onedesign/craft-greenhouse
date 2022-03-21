@@ -15,6 +15,7 @@ use Craft;
 use craft\base\Component;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
+use onedesign\greenhousejobs\Greenhousejobs;
 use onedesign\greenhousejobs\models\Job;
 use yii\web\NotFoundHttpException;
 
@@ -33,47 +34,53 @@ use yii\web\NotFoundHttpException;
  */
 final class Greenhouse extends Component
 {
-    /**
-     * @var Client
-     */
+    /** @var Client */
     private $guzzleClient;
 
+    /** @var string Base URI */
     private const API_BASE_URI = 'https://boards-api.greenhouse.io';
 
+    /** @var string URI Format for job board */
     private const JOB_LIST_URI_FORMAT = '/v1/boards/%s/jobs';
+
+    /** @var string URI Format for single job */
     private const JOB_URI_FORMAT = '/v1/boards/%s/jobs/%d';
 
-    // Public Methods
-    // =========================================================================
-
+    /**
+     * @inheritdoc
+     */
     public function __construct()
     {
         $this->guzzleClient = new Client(['base_uri' => self::API_BASE_URI]);
     }
 
-
     /**
      * Greenhousejobs::$plugin->greenhouse->listJobs()
      *
      * @return Job[]
+     * @throws \Exception
      */
-    public function listJobs(string $jobBoardToken): array
+    public function listJobs(string $jobBoardToken = null): array
     {
         $results = [];
 
-        try {
-	        $response = $this->guzzleClient->request(
-		        'GET',
-		        sprintf(self::JOB_LIST_URI_FORMAT, $jobBoardToken)
-	        );
-        } catch (GuzzleException $exception) {
-	        Craft::error("The Guzzle Request to the Greenhouse API returned an error: '" . $exception->getMessage() . "'", __METHOD__);
+        if (!$jobBoardToken) {
+            $jobBoardToken = Greenhousejobs::getInstance()->settings->jobBoardToken;
+        }
 
-	        return [];
+        try {
+            $response = $this->guzzleClient->request(
+                'GET',
+                sprintf(self::JOB_LIST_URI_FORMAT, $jobBoardToken)
+            );
+        } catch (GuzzleException $exception) {
+            Craft::error("The Guzzle Request to the Greenhouse API returned an error: '" . $exception->getMessage() . "'", __METHOD__);
+
+            return [];
         }
 
 
-	    if ($response->getStatusCode() !== 200) {
+        if ($response->getStatusCode() !== 200) {
             Craft::error("Non-200 status code received from Greenhouse API: '" . $response->getStatusCode() . "'", __METHOD__);
 
             return [];
