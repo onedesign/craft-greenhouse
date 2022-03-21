@@ -69,7 +69,7 @@ class Greenhousejobs extends Plugin
      *
      * @var bool
      */
-    public $hasCpSettings = false;
+    public $hasCpSettings = true;
 
     /**
      * Set to `true` if the plugin should have its own section (main nav item) in the control panel.
@@ -144,6 +144,29 @@ class Greenhousejobs extends Plugin
                 ['name' => $this->name]
             ),
             __METHOD__
+        );
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function createSettingsModel()
+    {
+        return new Settings();
+    }
+
+    /**
+     * @return string|null
+     * @throws \Twig\Error\LoaderError
+     * @throws \Twig\Error\RuntimeError
+     * @throws \Twig\Error\SyntaxError
+     * @throws \yii\base\Exception
+     */
+    protected function settingsHtml()
+    {
+        return \Craft::$app->getView()->renderTemplate(
+            'greenhouse-jobs/settings',
+            ['settings' => $this->getSettings()]
         );
     }
 }
