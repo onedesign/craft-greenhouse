@@ -11,6 +11,10 @@
 
 namespace onedesign\greenhousejobs;
 
+use craft\events\RegisterComponentTypesEvent;
+use craft\services\Elements;
+use onedesign\greenhousejobs\behaviors\CraftVariableBehavior;
+use onedesign\greenhousejobs\elements\Job;
 use onedesign\greenhousejobs\services\Greenhouse as GreenhouseService;
 use onedesign\greenhousejobs\variables\GreenhousejobsVariable;
 use onedesign\greenhousejobs\models\Settings;
@@ -62,7 +66,7 @@ class Greenhousejobs extends Plugin
      *
      * @var string
      */
-    public $schemaVersion = '1.0.0';
+    public $schemaVersion = '1.1.0';
 
     /**
      * Set to `true` if the plugin should have a settings view in the control panel.
@@ -101,23 +105,36 @@ class Greenhousejobs extends Plugin
         Event::on(
             CraftVariable::class,
             CraftVariable::EVENT_INIT,
-            function (Event $event) {
+            function(Event $event) {
                 /** @var CraftVariable $variable */
                 $variable = $event->sender;
                 $variable->set('greenhouse', GreenhouseVariable::class);
             }
         );
 
-        // Do something after we're installed
+        // Register custom element
         Event::on(
-            Plugins::class,
-            Plugins::EVENT_AFTER_INSTALL_PLUGIN,
-            function (PluginEvent $event) {
-                if ($event->plugin === $this) {
-                    // We were just installed
-                }
+            Elements::class,
+            Elements::EVENT_REGISTER_ELEMENT_TYPES,
+            function(RegisterComponentTypesEvent $event) {
+                $event->types[] = Job::class;
             }
         );
+
+        Event::on(
+            CraftVariable::class,
+            CraftVariable::EVENT_INIT,
+            function(Event $e) {
+                /** @var CraftVariable $variable */
+                $variable = $e->sender;
+
+                // Attach a behavior:
+                $variable->attachBehaviors([
+                    CraftVariableBehavior::class,
+                ]);
+            }
+        );
+
 
         /**
          * Logging in Craft involves using one of the following methods:

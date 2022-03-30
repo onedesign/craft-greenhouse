@@ -65,7 +65,8 @@ final class Greenhouse extends Component
         $results = [];
 
         if (!$jobBoardToken) {
-            $jobBoardToken = Greenhousejobs::getInstance()->settings->jobBoardToken;
+            $settingToken = Greenhousejobs::getInstance()->settings->jobBoardToken;
+            $jobBoardToken = Craft::parseEnv($settingToken);
         }
 
         try {

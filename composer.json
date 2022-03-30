@@ -31,15 +31,19 @@
   "config": {
     "platform": {
       "php": "7.2.5"
+    },
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "craftcms/plugin-installer": true
     }
   },
   "extra": {
     "name": "greenhouse-jobs",
     "handle": "greenhouse-jobs",
     "developer": "One Design",
-    "developerUrl": "https://github.com/onedesign",
-    "documentationUrl": "???",
-    "changelogUrl": "???",
+    "developerUrl": "https://github.com/onedesign/craft-greenhouse",
+    "documentationUrl": "https://github.com/onedesign/craft-greenhouse/blob/master/README.md",
+    "changelogUrl": "https://github.com/onedesign/craft-greenhouse/blob/master/CHANGELOG.md",
     "components": {
       "greenhouse": "onedesign\\greenhousejobs\\services\\Greenhouse"
     },
