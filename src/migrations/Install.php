@@ -12,6 +12,7 @@ use craft\db\Table;
 class Install extends Migration
 {
     public $table = '{{%greenhouse_jobs}}';
+    public $departmentsTable = '{{%greenhouse_departments}}';
 
     /**
      * @inheritdoc
@@ -41,6 +42,27 @@ class Install extends Migration
                 $this->table, 'id', Table::ELEMENTS, 'id', 'CASCADE'
             );
         }
+
+        // Place installation code here...
+        if (!$this->db->tableExists($this->departmentsTable)) {
+            // create the products table
+            $this->createTable($this->departmentsTable, [
+                'id' => $this->integer()->notNull(),
+                'greenhouseId' => $this->bigInteger()->notNull(),
+                'title' => $this->string(),
+                'dateCreated' => $this->dateTime()->notNull(),
+                'dateUpdated' => $this->dateTime()->notNull(),
+                'uid' => $this->uid()
+            ]);
+
+            $this->addPrimaryKey(null, $this->table, 'id');
+            $this->createIndex(null, $this->table, 'greenhouseId');
+
+            $this->addForeignKey(
+                null,
+                $this->table, 'id', Table::ELEMENTS, 'id', 'CASCADE'
+            );
+        }
     }
 
     /**
@@ -49,5 +71,6 @@ class Install extends Migration
     public function safeDown()
     {
         $this->dropTableIfExists($this->table);
+        $this->dropTableIfExists($this->departmentsTable);
     }
 }
