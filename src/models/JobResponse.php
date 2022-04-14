@@ -29,7 +29,7 @@ use DateTime;
  * @package   Greenhousejobs
  * @since     1.0.0
  */
-class Job extends Model
+class JobResponse extends Model
 {
     // Public Properties
     // =========================================================================
