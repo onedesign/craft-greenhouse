@@ -1,0 +1,13 @@
+{% import "_includes/forms" as forms %}
+
+<form id="greenhouse-jobs" class="utility" method="post" accept-charset="UTF-8">
+  {{ actionInput('greenhouse-jobs/jobs/sync') }}
+  {{ csrfInput() }}
+
+  <p>Sync jobs from Greenhouse</p>
+
+  <div class="buttons">
+    <button type="submit" class="btn submit">{{ 'Sync'|t('greenhouse-jobs') }}</button>
+    <div class="utility-status"></div>
+  </div>
+</form>

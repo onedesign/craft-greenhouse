@@ -23,7 +23,7 @@ class Install extends Migration
             // create the products table
             $this->createTable($this->table, [
                 'id' => $this->integer()->notNull(),
-                'greenhouseId' => $this->integer()->notNull(),
+                'greenhouseId' => $this->bigInteger()->notNull(),
                 'title' => $this->string(),
                 'locationName' => $this->text(),
                 'content' => $this->string(),
@@ -34,7 +34,7 @@ class Install extends Migration
             ]);
 
             $this->addPrimaryKey(null, $this->table, 'id');
-            $this->addPrimaryKey(null, $this->table, 'greenhouseId');
+            $this->createIndex(null, $this->table, 'greenhouseId');
 
             $this->addForeignKey(
                 null,

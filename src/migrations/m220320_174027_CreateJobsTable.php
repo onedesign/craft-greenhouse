@@ -34,7 +34,7 @@ class m220320_174027_CreateJobsTable extends Migration
             ]);
 
             $this->addPrimaryKey(null, $this->table, 'id');
-            $this->addPrimaryKey(null, $this->table, 'greenhouseId');
+            $this->createIndex(null, $this->table, 'greenhouseId');
 
             $this->addForeignKey(
                 null,
