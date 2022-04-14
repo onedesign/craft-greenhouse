@@ -16,7 +16,7 @@ use craft\base\Component;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use onedesign\greenhousejobs\Greenhousejobs;
-use onedesign\greenhousejobs\models\Job;
+use onedesign\greenhousejobs\models\JobResponse;
 use yii\web\NotFoundHttpException;
 
 /**
@@ -57,7 +57,7 @@ final class Greenhouse extends Component
     /**
      * Greenhousejobs::$plugin->greenhouse->listJobs()
      *
-     * @return Job[]
+     * @return JobResponse[]
      * @throws \Exception
      */
     public function listJobs(string $jobBoardToken = null): array
@@ -95,7 +95,7 @@ final class Greenhouse extends Component
         }
 
         foreach ($response->jobs as $jobResponse) {
-            $job = new Job();
+            $job = new JobResponse();
             $job->attributes = [
                 'id' => $jobResponse->id,
                 'applicationUrl' => $jobResponse->absolute_url,
@@ -117,9 +117,9 @@ final class Greenhouse extends Component
     /**
      * Greenhousejobs::$plugin->greenhouse->getJob(1)
      *
-     * @return Job
+     * @return JobResponse
      */
-    public function getJob(string $jobBoardToken, int $id): Job
+    public function getJob(string $jobBoardToken, int $id): JobResponse
     {
         $response = $this->guzzleClient->request(
             'GET',
@@ -137,7 +137,7 @@ final class Greenhouse extends Component
             throw new NotFoundHttpException('Job not found');
         }
 
-        $job = new Job();
+        $job = new JobResponse();
         $job->attributes = [
             'id' => $response->id,
             'applicationUrl' => $response->absolute_url,
