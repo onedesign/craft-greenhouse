@@ -5,8 +5,8 @@ namespace onedesign\greenhousejobs\controllers;
 use Craft;
 use craft\helpers\Queue;
 use craft\web\Controller;
-use onedesign\greenhousejobs\Greenhousejobs;
 use onedesign\greenhousejobs\jobs\SyncDepartments;
+use yii\web\Response;
 
 class DepartmentsController extends Controller
 {
@@ -16,6 +16,11 @@ class DepartmentsController extends Controller
         $this->setSuccessFlash(Craft::t('greenhouse-jobs', 'Sync started.'));
 
         return $this->redirect('utilities/greenhouse-jobs');
+    }
+
+    public function actionIndex(): Response
+    {
+        return $this->renderTemplate('greenhouse-jobs/departments');
     }
 
 }
