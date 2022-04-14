@@ -205,6 +205,10 @@ class Greenhousejobs extends Plugin
                 'label' => 'Jobs',
                 'url' => 'greenhouse-jobs/jobs'
             ],
+            'departments' => [
+                'label' => 'Departments',
+                'url' => 'greenhouse-jobs/departments'
+            ],
             'utilities' => [
                 'label' => 'Utilities',
                 'url' => UrlHelper::cpUrl('utilities/greenhouse-jobs')
