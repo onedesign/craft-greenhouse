@@ -19,6 +19,7 @@ use craft\services\Utilities;
 use craft\web\UrlManager;
 use onedesign\greenhousejobs\behaviors\CraftVariableBehavior;
 use onedesign\greenhousejobs\elements\Job;
+use onedesign\greenhousejobs\services\Api;
 use onedesign\greenhousejobs\services\Greenhouse as GreenhouseService;
 use onedesign\greenhousejobs\utilities\SyncUtility;
 use onedesign\greenhousejobs\variables\GreenhousejobsVariable;
@@ -26,8 +27,6 @@ use onedesign\greenhousejobs\models\Settings;
 
 use Craft;
 use craft\base\Plugin;
-use craft\services\Plugins;
-use craft\events\PluginEvent;
 use craft\web\twig\variables\CraftVariable;
 use onedesign\greenhousejobs\variables\GreenhouseVariable;
 use yii\base\Event;
@@ -48,6 +47,7 @@ use yii\base\Event;
  *
  * @property  GreenhouseService $greenhouse
  * @property  Settings $settings
+ * @property Api $api
  * @method    Settings getSettings()
  */
 class Greenhousejobs extends Plugin
@@ -105,6 +105,11 @@ class Greenhousejobs extends Plugin
     {
         parent::init();
         self::$plugin = $this;
+
+        $this->setComponents([
+            'api' => Api::class,
+            'greenhouse' => GreenhouseService::class
+        ]);
 
         // Register our variables
         Event::on(
