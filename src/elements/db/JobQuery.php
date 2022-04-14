@@ -48,6 +48,18 @@ class JobQuery extends ElementQuery
         return $this;
     }
 
+    /**
+     * Narrows result by Greenhouse ID
+     *
+     * @param $value
+     * @return $this
+     */
+    public function greenhouseId($value = null): JobQuery
+    {
+        $this->greenhouseId = $value;
+        return $this;
+    }
+
     protected function beforePrepare(): bool
     {
         // join in the products table
@@ -56,9 +68,11 @@ class JobQuery extends ElementQuery
         // select the price and currency columns
         $this->query->select([
             'greenhouse_jobs.locationName',
+            'greenhouse_jobs.title',
             'greenhouse_jobs.id',
             'greenhouse_jobs.greenhouseId',
             'greenhouse_jobs.content',
+            'greenhouse_jobs.applicationUrl',
         ]);
 
         if ($this->id) {
@@ -70,7 +84,7 @@ class JobQuery extends ElementQuery
         }
 
         if ($this->locationName) {
-            $this->subQuery->andWhere(Db::parseParam('greenhouse_jobs.greenhouseId', $this->greenhouseId));
+            $this->subQuery->andWhere(Db::parseParam('greenhouse_jobs.locationName', $this->locationName));
         }
 
         return parent::beforePrepare();

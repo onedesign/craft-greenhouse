@@ -12,10 +12,15 @@
 namespace onedesign\greenhousejobs;
 
 use craft\events\RegisterComponentTypesEvent;
+use craft\events\RegisterUrlRulesEvent;
+use craft\helpers\UrlHelper;
 use craft\services\Elements;
+use craft\services\Utilities;
+use craft\web\UrlManager;
 use onedesign\greenhousejobs\behaviors\CraftVariableBehavior;
 use onedesign\greenhousejobs\elements\Job;
 use onedesign\greenhousejobs\services\Greenhouse as GreenhouseService;
+use onedesign\greenhousejobs\utilities\SyncUtility;
 use onedesign\greenhousejobs\variables\GreenhousejobsVariable;
 use onedesign\greenhousejobs\models\Settings;
 
@@ -80,7 +85,7 @@ class Greenhousejobs extends Plugin
      *
      * @var bool
      */
-    public $hasCpSection = false;
+    public $hasCpSection = true;
 
     // Public Methods
     // =========================================================================
@@ -111,6 +116,26 @@ class Greenhousejobs extends Plugin
                 $variable->set('greenhouse', GreenhouseVariable::class);
             }
         );
+
+        Event::on(
+            Utilities::class,
+            Utilities::EVENT_REGISTER_UTILITY_TYPES,
+            function(RegisterComponentTypesEvent $event) {
+                $event->types[] = SyncUtility::class;
+            }
+        );
+
+        // Register CP URL Rules
+        Event::on(
+            UrlManager::class,
+            UrlManager::EVENT_REGISTER_CP_URL_RULES,
+            function(RegisterUrlRulesEvent $event) {
+                $event->rules = array_merge($event->rules, [
+                    'jobs' => 'greenhouse-jobs/jobs/index',
+                ]);
+            }
+        );
+
 
         // Register custom element
         Event::on(
@@ -162,6 +187,33 @@ class Greenhousejobs extends Plugin
             ),
             __METHOD__
         );
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function getCpNavItem()
+    {
+        $item = parent::getCpNavItem();
+        $item['subnav'] = [
+            'jobs' => [
+                'label' => 'Jobs',
+                'url' => 'greenhouse-jobs/jobs'
+            ],
+            'utilities' => [
+                'label' => 'Utilities',
+                'url' => UrlHelper::cpUrl('utilities/greenhouse-jobs')
+            ],
+        ];
+
+        if (Craft::$app->config->general->allowAdminChanges) {
+            $item['subnav']['settings'] = [
+                'label' => 'Settings',
+                'url' => 'settings/plugins/greenhouse-jobs'
+            ];
+        }
+
+        return $item;
     }
 
     /**
