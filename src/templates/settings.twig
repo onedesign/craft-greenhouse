@@ -1,0 +1,13 @@
+{% import "_includes/forms" as forms %}
+
+{{ forms.autosuggestField({
+  first: true,
+  label: "Job Board Token"|t('greenhouse-jobs'),
+  instructions: "The token for the job board you'd like to display"|t('greenhouse-jobs'),
+  id: 'jobBoardToken',
+  name: 'jobBoardToken',
+  value: settings.jobBoardToken,
+  suggestEnvVars: true,
+  required: true,
+  errors: (settings.hasErrors() ? settings.getErrors('jobBoardToken') : null)
+}) }}

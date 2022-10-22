@@ -15,7 +15,7 @@ use onedesign\greenhousejobs\Greenhousejobs;
 
 use Craft;
 use onedesign\greenhousejobs\models\GreehouseJobs_JobModel;
-use onedesign\greenhousejobs\models\Job;
+use onedesign\greenhousejobs\models\JobResponse;
 
 /**
  * greenhouse-jobs Variable
@@ -35,19 +35,19 @@ class GreenhouseVariable
     // =========================================================================
 
     /**
-     * @return Job[]
+     * @return JobResponse[]
      * {% set list = craft.greenhouse.list('jobboardtoken') %}
      */
-    public function list(string $jobBoardToken): array
+    public function list(string $jobBoardToken = null): array
     {
         return Greenhousejobs::$plugin->greenhouse->listJobs($jobBoardToken);
     }
 
     /**
-     * @return Job
+     * @return JobResponse
      * {% set job = craft.greenhouse.getJob('jobboardtoken', 'jobId') %}
      */
-    public function getJob(string $jobBoardToken, int $jobId): Job
+    public function getJob(string $jobBoardToken, int $jobId): JobResponse
     {
         return Greenhousejobs::$plugin->greenhouse->getJob($jobBoardToken, $jobId);
     }

@@ -29,7 +29,7 @@ use DateTime;
  * @package   Greenhousejobs
  * @since     1.0.0
  */
-class Job extends Model
+class JobResponse extends Model
 {
     // Public Properties
     // =========================================================================
@@ -80,11 +80,13 @@ class Job extends Model
     public function rules()
     {
         return [
-            ['updatedAt', function ($attribute, $params, $validator, $current) {
+            [
+                'updatedAt', function($attribute, $params, $validator, $current) {
                 if (!$current instanceof DateTime && !is_null($current)) {
                     $this->addError('updatedAt', 'Updated At must be an instance of DateTime or null');
                 }
-            }],
+            }
+            ],
             ['applicationUrl', 'url'],
             [['title', 'content', 'locationName'], 'string'],
             ['id', 'integer'],

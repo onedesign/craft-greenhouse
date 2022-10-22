@@ -11,14 +11,22 @@
 
 namespace onedesign\greenhousejobs;
 
+use craft\events\RegisterComponentTypesEvent;
+use craft\events\RegisterUrlRulesEvent;
+use craft\helpers\UrlHelper;
+use craft\services\Elements;
+use craft\services\Utilities;
+use craft\web\UrlManager;
+use onedesign\greenhousejobs\behaviors\CraftVariableBehavior;
+use onedesign\greenhousejobs\elements\Job;
+use onedesign\greenhousejobs\services\Api;
 use onedesign\greenhousejobs\services\Greenhouse as GreenhouseService;
+use onedesign\greenhousejobs\utilities\SyncUtility;
 use onedesign\greenhousejobs\variables\GreenhousejobsVariable;
 use onedesign\greenhousejobs\models\Settings;
 
 use Craft;
 use craft\base\Plugin;
-use craft\services\Plugins;
-use craft\events\PluginEvent;
 use craft\web\twig\variables\CraftVariable;
 use onedesign\greenhousejobs\variables\GreenhouseVariable;
 use yii\base\Event;
@@ -39,6 +47,7 @@ use yii\base\Event;
  *
  * @property  GreenhouseService $greenhouse
  * @property  Settings $settings
+ * @property Api $api
  * @method    Settings getSettings()
  */
 class Greenhousejobs extends Plugin
@@ -62,21 +71,21 @@ class Greenhousejobs extends Plugin
      *
      * @var string
      */
-    public $schemaVersion = '1.0.0';
+    public $schemaVersion = '1.1.0';
 
     /**
      * Set to `true` if the plugin should have a settings view in the control panel.
      *
      * @var bool
      */
-    public $hasCpSettings = false;
+    public $hasCpSettings = true;
 
     /**
      * Set to `true` if the plugin should have its own section (main nav item) in the control panel.
      *
      * @var bool
      */
-    public $hasCpSection = false;
+    public $hasCpSection = true;
 
     // Public Methods
     // =========================================================================
@@ -97,27 +106,65 @@ class Greenhousejobs extends Plugin
         parent::init();
         self::$plugin = $this;
 
+        $this->setComponents([
+            'api' => Api::class,
+            'greenhouse' => GreenhouseService::class
+        ]);
+
         // Register our variables
         Event::on(
             CraftVariable::class,
             CraftVariable::EVENT_INIT,
-            function (Event $event) {
+            function(Event $event) {
                 /** @var CraftVariable $variable */
                 $variable = $event->sender;
                 $variable->set('greenhouse', GreenhouseVariable::class);
             }
         );
 
-        // Do something after we're installed
         Event::on(
-            Plugins::class,
-            Plugins::EVENT_AFTER_INSTALL_PLUGIN,
-            function (PluginEvent $event) {
-                if ($event->plugin === $this) {
-                    // We were just installed
-                }
+            Utilities::class,
+            Utilities::EVENT_REGISTER_UTILITY_TYPES,
+            function(RegisterComponentTypesEvent $event) {
+                $event->types[] = SyncUtility::class;
             }
         );
+
+        // Register CP URL Rules
+        Event::on(
+            UrlManager::class,
+            UrlManager::EVENT_REGISTER_CP_URL_RULES,
+            function(RegisterUrlRulesEvent $event) {
+                $event->rules = array_merge($event->rules, [
+                    'jobs' => 'greenhouse-jobs/jobs/index',
+                ]);
+            }
+        );
+
+
+        // Register custom element
+        Event::on(
+            Elements::class,
+            Elements::EVENT_REGISTER_ELEMENT_TYPES,
+            function(RegisterComponentTypesEvent $event) {
+                $event->types[] = Job::class;
+            }
+        );
+
+        Event::on(
+            CraftVariable::class,
+            CraftVariable::EVENT_INIT,
+            function(Event $e) {
+                /** @var CraftVariable $variable */
+                $variable = $e->sender;
+
+                // Attach a behavior:
+                $variable->attachBehaviors([
+                    CraftVariableBehavior::class,
+                ]);
+            }
+        );
+
 
         /**
          * Logging in Craft involves using one of the following methods:
@@ -144,6 +191,60 @@ class Greenhousejobs extends Plugin
                 ['name' => $this->name]
             ),
             __METHOD__
+        );
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function getCpNavItem()
+    {
+        $item = parent::getCpNavItem();
+        $item['subnav'] = [
+            'jobs' => [
+                'label' => 'Jobs',
+                'url' => 'greenhouse-jobs/jobs'
+            ],
+            'departments' => [
+                'label' => 'Departments',
+                'url' => 'greenhouse-jobs/departments'
+            ],
+            'utilities' => [
+                'label' => 'Utilities',
+                'url' => UrlHelper::cpUrl('utilities/greenhouse-jobs')
+            ],
+        ];
+
+        if (Craft::$app->config->general->allowAdminChanges) {
+            $item['subnav']['settings'] = [
+                'label' => 'Settings',
+                'url' => 'settings/plugins/greenhouse-jobs'
+            ];
+        }
+
+        return $item;
+    }
+
+    /**
+     * @inheritdoc
+     */
+    protected function createSettingsModel()
+    {
+        return new Settings();
+    }
+
+    /**
+     * @return string|null
+     * @throws \Twig\Error\LoaderError
+     * @throws \Twig\Error\RuntimeError
+     * @throws \Twig\Error\SyntaxError
+     * @throws \yii\base\Exception
+     */
+    protected function settingsHtml()
+    {
+        return \Craft::$app->getView()->renderTemplate(
+            'greenhouse-jobs/settings',
+            ['settings' => $this->getSettings()]
         );
     }
 }
