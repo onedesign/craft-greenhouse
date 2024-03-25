@@ -13,9 +13,8 @@ namespace onedesign\greenhousejobs\variables;
 
 use onedesign\greenhousejobs\Greenhousejobs;
 
-use Craft;
-use onedesign\greenhousejobs\models\GreehouseJobs_JobModel;
 use onedesign\greenhousejobs\models\Job;
+use onedesign\greenhousejobs\models\Department;
 
 /**
  * greenhouse-jobs Variable
@@ -41,6 +40,24 @@ class GreenhouseVariable
     public function list(string $jobBoardToken): array
     {
         return Greenhousejobs::$plugin->greenhouse->listJobs($jobBoardToken);
+    }
+
+    /**
+     * @return Departments[]
+     * {% set departments = craft.greenhouse.departments('jobboardtoken') %}
+     */
+    public function departments(string $jobBoardToken): array
+    {
+        return Greenhousejobs::$plugin->greenhouse->listDepartments($jobBoardToken);
+    }
+
+    /**
+     * @return Department
+     * {% set departments = craft.greenhouse.getDepartment('jobboardtoken', 'jobId') %}
+     */
+    public function getDepartment(string $jobBoardToken, int $departmentId): Department
+    {
+        return Greenhousejobs::$plugin->greenhouse->getDepartment($jobBoardToken, $departmentId);
     }
 
     /**

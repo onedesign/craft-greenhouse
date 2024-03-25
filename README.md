@@ -1,43 +1,61 @@
-# greenhouse-jobs plugin for Craft CMS 3.x
+# greenhouse-jobs plugin for Craft CMS 4.x
 
 API integration with greenhouse.io
 
-![Screenshot](resources/img/plugin-logo.png)
-
 ## Requirements
 
-This plugin requires Craft CMS 3.0.0-beta.23 or later.
+This plugin requires Craft CMS 4.0.0 or later, and PHP 8.0.2 or later.
 
 ## Installation
 
 To install the plugin, follow these instructions.
 
-1. Open your terminal and go to your Craft project:
+1.  Open your terminal and go to your Craft project:
 
         cd /path/to/project
 
-2. Then tell Composer to load the plugin:
+2.  Then tell Composer to load the plugin:
 
         composer require /greenhouse-jobs
 
-3. In the Control Panel, go to Settings → Plugins and click the “Install” button for greenhouse-jobs.
+3.  In the Control Panel, go to Settings → Plugins and click the “Install” button for greenhouse-jobs.
 
 ## greenhouse-jobs Overview
 
--Insert text here-
+This plugin provides a simple way to integrate with the Greenhouse.io API to pull in job listings in Craft templates.
 
 ## Configuring greenhouse-jobs
 
--Insert text here-
+Include the relevant Greenhouse tokens either in your `.env` file or in a Craft field.
 
 ## Using greenhouse-jobs
 
--Insert text here-
+Use one of the four variables provided to display either a single job, a list of jobs, a list departments and their jobs, or a single department and its jobs.
+
+```twig
+{% set job = craft.greenhouse.getJob('job_board_token', 'jobId') %}
+{% set jobs = craft.greenhouse.list('job_board_token') %}
+{% set departments = craft.greenhouse.departments('job_board_token') %}
+{% set department = craft.greenhouse.getDepartment('job_board_token', 'departmentId') %}
+```
+
+If you're including the job board token as an environment variable, your template code will look like this:
+
+```twig
+{% set jobs = craft.greenhouse.list(getenv("GREENHOUSE_JOB_BOARD_TOKEN")) %}
+```
+
+If you're including the job board token as a value stored in a craft field:
+
+```twig
+{% set jobBoardToken = entry.greenhouseJobBoardToken %}
+{% set jobs = craft.greenhouse.list(jobBoardToken) %}
+```
 
 ## greenhouse-jobs Roadmap
 
 Some things to do, and ideas for potential features:
 
-* Release it
+- Release it
 
 Brought to you by [One Design](https://github.com/onedesign)
