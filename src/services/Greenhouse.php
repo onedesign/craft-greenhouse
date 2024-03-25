@@ -16,6 +16,7 @@ use craft\base\Component;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use onedesign\greenhousejobs\models\Job;
+use onedesign\greenhousejobs\models\Department;
 use yii\web\NotFoundHttpException;
 
 /**
@@ -41,6 +42,8 @@ final class Greenhouse extends Component
     private const API_BASE_URI = 'https://boards-api.greenhouse.io';
 
     private const JOB_LIST_URI_FORMAT = '/v1/boards/%s/jobs';
+    private const DEPARTMENT_LIST_URI_FORMAT = '/v1/boards/%s/departments';
+    private const DEPARTMENT_URI_FORMAT = '/v1/boards/%s/departments/%d';
     private const JOB_URI_FORMAT = '/v1/boards/%s/jobs/%d';
 
     // Public Methods
@@ -104,6 +107,95 @@ final class Greenhouse extends Component
         }
 
         return $results;
+    }
+
+    /**
+     * Greenhousejobs::$plugin->greenhouse->listJobs()
+     *
+     * @return Departments[]
+     */
+    public function listDepartments(string $jobBoardToken): array
+    {
+        $results = [];
+
+        try {
+            $response = $this->guzzleClient->request(
+                'GET',
+                sprintf(self::DEPARTMENT_LIST_URI_FORMAT, $jobBoardToken)
+            );
+        } catch (GuzzleException $exception) {
+            Craft::error("The Guzzle Request to the Greenhouse API returned an error: '" . $exception->getMessage() . "'", __METHOD__);
+
+            return [];
+        }
+
+
+        if ($response->getStatusCode() !== 200) {
+            Craft::error("Non-200 status code received from Greenhouse API: '" . $response->getStatusCode() . "'", __METHOD__);
+
+            return [];
+        }
+
+        $response = \json_decode($response->getBody());
+        if (\json_last_error() !== JSON_ERROR_NONE) {
+            Craft::error("Unable to parse response from Greenhouse API as JSON: '" . (string)$response->getBody() . "'", __METHOD__);
+
+            return [];
+        }
+
+        foreach ($response->departments as $departmentResponse) {
+            $department = new Department();
+            $department->attributes = [
+                'id' => $departmentResponse->id,
+                'name' => $departmentResponse->name,
+                'jobs' => $departmentResponse->jobs,
+                'parent_id' => $departmentResponse->parent_id,
+                'child_ids' => $departmentResponse->child_ids,
+            ];
+
+            if ($department->validate()) {
+                $results[] = $department;
+            } else {
+                Craft::error("Invalid department returned from Greenhouse API: '" . \json_encode($department) . "'", __METHOD__);
+            }
+        }
+
+        return $results;
+    }
+
+    /**
+     * Greenhousejobs::$plugin->greenhouse->getDepartment(1)
+     *
+     * @return Department
+     */
+    public function getDepartment(string $jobBoardToken, int $id): Department
+    {
+        $response = $this->guzzleClient->request(
+            'GET',
+            sprintf(self::DEPARTMENT_URI_FORMAT, $jobBoardToken, $id)
+        );
+
+        if ($response->getStatusCode() !== 200) {
+            throw new NotFoundHttpException('Job not found');
+        }
+
+        $response = \json_decode($response->getBody());
+        if (\json_last_error() !== JSON_ERROR_NONE) {
+            Craft::error("Unable to parse response from Greenhouse API as JSON: '" . (string)$response->getBody() . "'", __METHOD__);
+
+            throw new NotFoundHttpException('Job not found');
+        }
+
+        $department = new Department();
+        $department->attributes = [
+            'id' => $response->id,
+            'name' => $response->name,
+            'jobs' => $response->jobs,
+            'parent_id' => $response->parent_id,
+            'child_ids' => $response->child_ids,
+        ];
+
+        return $department;
     }
 
     /**
