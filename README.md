@@ -56,6 +56,6 @@ If you're including the job board token as a value stored in a craft field:
 
 Some things to do, and ideas for potential features:
 
-- Release it
+- Convert to a module
 
 Brought to you by [One Design](https://github.com/onedesign)
