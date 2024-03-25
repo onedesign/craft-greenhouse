@@ -77,7 +77,7 @@ class Job extends Model
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             ['updatedAt', function ($attribute, $params, $validator, $current) {
