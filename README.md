@@ -10,15 +10,32 @@ This plugin requires Craft CMS 4.0.0 or later, and PHP 8.0.2 or later.
 
 To install the plugin, follow these instructions.
 
-1.  Open your terminal and go to your Craft project:
+1. Add the following to your project's `composer.json` file:
 
-        cd /path/to/project
+```json
+{
+  "repositories": [
+    {
+      "type": "composer",
+      "url": "https://onedesign.repo.repman.io"
+    }
+  ]
+}
+```
 
-2.  Then tell Composer to load the plugin:
+2.  Open your terminal and go to your Craft project:
 
-        composer require /greenhouse-jobs
+        `cd /path/to/project`
 
-3.  In the Control Panel, go to Settings → Plugins and click the “Install” button for greenhouse-jobs.
+3.  Then tell Composer to load the plugin:
+
+        `composer require onedesign/greenhouse-jobs`
+
+4.  When prompted, enter the username and token saved in 1Password under "Repman."
+
+5.  Then tell Craft to install the plugin:
+
+        `php craft plugin/install onedesign/greenhouse-jobs`
 
 ## greenhouse-jobs Overview
 
