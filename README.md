@@ -1,10 +1,10 @@
-# greenhouse-jobs plugin for Craft CMS 4.x
+# greenhouse-jobs plugin for Craft CMS 4.x or 5.x
 
 API integration with greenhouse.io
 
 ## Requirements
 
-This plugin requires Craft CMS 4.0.0 or later, and PHP 8.0.2 or later.
+This plugin requires Craft CMS 4.0.0 or later, or 5.0.0 or later, and PHP 8.2 or later.
 
 ## Installation
 
