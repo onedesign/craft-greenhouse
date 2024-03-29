@@ -49,7 +49,5 @@
       "greenhouse": "onedesign\\greenhousejobs\\services\\Greenhouse"
     },
     "class": "onedesign\\greenhousejobs\\Greenhousejobs"
-  },
-  "minimum-stability": "dev",
-  "prefer-stable": true
+  }
 }
