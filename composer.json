@@ -18,13 +18,14 @@
     }
   ],
   "require": {
-    "craftcms/cms": "^4.0.0",
+    "craftcms/cms": "^4.0|^5.0",
     "php": "^8.0.2"
   },
   "require-dev": {
     "vlucas/phpdotenv": "^3.0",
     "codeception/codeception": "^5.1",
-    "craftcms/rector": "dev-main"
+    "craftcms/rector": "dev-main",
+    "craftcms/phpstan": "dev-main"
   },
   "autoload": {
     "psr-4": {
