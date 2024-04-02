@@ -69,6 +69,16 @@ If you're including the job board token as a value stored in a craft field:
 {% set jobs = craft.greenhouse.list(jobBoardToken) %}
 ```
 
+## Deploying on Servd
+
+If the project is hosted on Servd, you need to add a key to the project's settings.
+
+1. Go to Project Settings > Build & Deploy
+1. Under Composer Auth, select `HTTP Basic Auth`
+1. Under Domain, enter `onedesign.repo.repman.io`
+1. Under Username, enter `token`
+1. Under password, enter the auth token saved in 1Password under "Repman"
+
 ## greenhouse-jobs Roadmap
 
 Some things to do, and ideas for potential features:
