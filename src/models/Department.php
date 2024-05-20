@@ -77,7 +77,12 @@ class Department extends Model
         return [
             ['name', 'string'],
             [['id', 'parent_id'], 'integer'],
-            [['id', 'name', 'jobs'], 'required']
+            ['jobs', function ($attribute, $params, $validator, $jobs) {
+                if(!is_array($jobs)){
+                    $this->addError('jobs', 'Jobs must be an array');
+                }
+            }],
+            [['id', 'name'], 'required']
         ];
     }
 }
