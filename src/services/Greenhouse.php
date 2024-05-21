@@ -154,7 +154,9 @@ final class Greenhouse extends Component
             ];
 
             if ($department->validate()) {
-                $results[] = $department;
+                if (!empty($department->jobs)) {
+                    $results[] = $department;
+                }
             } else {
                 Craft::error("Invalid department returned from Greenhouse API: '" . \json_encode($department) . "'", __METHOD__);
             }
